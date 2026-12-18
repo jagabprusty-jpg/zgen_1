@@ -26,9 +26,22 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Social Channel API", lifespan=lifespan)
 
+default_origins = [
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "https://gzen-frontend-v1.onrender.com",
+    "https://gzen-frontend-v1.vercel.app",
+]
+env_origins = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+allow_origins = list(dict.fromkeys(default_origins + env_origins))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],
+    allow_origins=allow_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
